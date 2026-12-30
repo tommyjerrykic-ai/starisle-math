@@ -1,0 +1,44 @@
+#gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:linear-gradient(90deg,#001c2599,#062e3744),url('../assets/maps/forest/home.webp') center/cover;overflow:auto;padding:3vmin}
+#signin{width:min(91vw,400px);background:linear-gradient(150deg,#115b55f7,#042c34fa);color:#fff3cf;box-shadow:0 18px 60px #001d2d88;border:4px double #f5d28b;border-radius:22px;padding:clamp(16px,4vmin,34px);display:grid;gap:12px;font-size:16px}
+#signin h1{text-align:center;letter-spacing:.12em;color:#ffdc90;font:900 1.85em serif;margin:0}
+#signin label{display:grid;gap:5px}
+#signin input{width:100%;font:inherit;border-radius:10px;border:1px solid #e1c290;background:#fffdf3;padding:12px;color:#153c38;user-select:text}
+#loginMessage{text-align:center;font-size:.89em;min-height:1.4em;color:#ffd9a8}
+#signin small{text-align:center;letter-spacing:.18em}
+
+#signin .personal{display:flex;align-items:center;gap:9px;font-size:15px;cursor:pointer}
+#signin .personal input{width:21px;height:21px;accent-color:#248978}
+#offline{background:#0e524b;color:#fff2c9;border:1px solid #c7ac6c;font-size:16px;border-radius:14px}
+#ready{text-align:center;color:#b7e5cf;font-size:13px}
+.petHello{position:absolute;bottom:66%;left:34%;transform:translateX(-50%);background:linear-gradient(#fffef4,#ffefc4);border:3px double #b98030;box-shadow:0 6px 16px #002b3866;border-radius:21px;padding:.65em 1.25em;color:#174642;font:bold clamp(14px,2.5vmin,24px)/1.5 system-ui;text-align:center;max-width:39vw;overflow-wrap:anywhere;animation:helloUp .42s ease-out}
+.petHello:after{content:'';position:absolute;bottom:-9px;left:48%;background:#ffefc4;width:15px;height:15px;transform:rotate(45deg);border:solid #bd8839;border-width:0 1px 1px 0}
+.petHello b{color:#9b4a19}
+@keyframes helloUp{from{opacity:0;transform:translate(-50%,10px)}}
+@media(max-aspect-ratio:92/100){.petHello{left:50%;bottom:auto;top:1%;width:max-content;max-width:95vw;font-size:min(3.7vw,2vh);padding:.4em 1em}.petHello br{display:none}}
+@media(max-height:620px){#signin{gap:6px;padding:14px}#signin input{padding:7px}}
+.mentor .helloFriend{flex:0 0 19%}.mentor .helloFriend img,.mentor .helloFriend canvas{width:100%;height:auto;object-fit:contain}.mentor b{overflow-wrap:anywhere}
+.volumeBox .accountGreeting{color:#fff8dc;overflow-wrap:anywhere;font-size:1.08em;margin:.35em 0}
+.volumeBox #syncState{background:transparent;box-shadow:none;font-size:.86em;color:#ffdf92;padding:.25em;min-height:32px}
+.volumeBox #syncState:empty{display:none}
+.accountActions{display:grid;grid-template-columns:2fr 3fr;gap:.8em;margin-top:1.15em}
+.accountActions button{padding:.45em;border-radius:1em}
+.accountActions .signOut,.seedSettings{background:#0a393a;color:#fff0bf;border:1px solid #dbbf7a}
+.seedSettings{float:right;margin-left:.5em}
+@media(orientation:landscape) and (max-height:500px){
+ #veil section.volumeBox{font-size:15px;max-height:95vh;padding:.35em 1em .8em;width:min(90vw,540px)}
+ .volumeBox .partyHead{min-height:44px}
+ .volumeBox .soundPanel{margin:.4em 0 0;padding:.1em .8em;gap:0}
+ .volumeBox .accountGreeting{margin:.1em 0}
+ .accountActions{margin-top:.55em}
+}
+
+#signin.resuming>label,#signin.resuming>button[type=submit]{display:none}
+#quick:not([hidden]){display:grid;gap:12px}
+#resume{overflow-wrap:anywhere}
+#forget{background:transparent;color:#ffedbb;box-shadow:none;text-decoration:underline;text-underline-offset:4px}
+@media(orientation:landscape) and (max-height:490px) and (min-width:580px){
+ #signin:not(.resuming){width:min(92vw,660px);grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+ #signin:not(.resuming) :is(h1,small){grid-column:1/-1}
+ #signin:not(.resuming) .personal{font-size:13px}
+ #signin:not(.resuming) :is(#loginMessage,#ready){align-self:center}
+}
