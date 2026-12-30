@@ -2256,13 +2256,13 @@ async function hall(){
 }
 function startPage(){
  const actions=['transition(play)','book()','settings()','hall()']
- return screenButton()+'<div class="petHello"><b data-player></b>，你來啦！<br>今天一起去探險吧！</div><nav class="isleMenu" aria-label="主選單"><h1><img src="'+brandURL+'" alt="解題精靈使"></h1>'+
+ return '<div class="petHello"><b data-player></b>，你來啦！<br>今天一起去探險吧！</div><nav class="isleMenu" aria-label="主選單"><h1><img src="'+brandURL+'" alt="解題精靈使"></h1>'+
  ['出發探索','圖鑑','設定','排行榜'].map((label,i)=>'<button '+('onclick="'+actions[i]+'"')+'><span>'+label+'</span></button>').join('')+'</nav>'
 }
 function header(){
  const area=btn(s.area?'星光學廊 ▾':'晨光森林 ▾','destinations()',s.area?'region academy':'region')
  const controls=btn('圖鑑 '+owned().length+'/'+names.length,'jumpPage('+s.area*10+')')+btn('設定','settings()')
- return '<header class="trailNav">'+controls+area+screenButton()+'</header>'
+ return '<header class="trailNav">'+controls+area+'</header>'
 }
 function award(e){
  const p=profile(e.ally),pct=Math.min(100,p.xp/need(p)*100)
