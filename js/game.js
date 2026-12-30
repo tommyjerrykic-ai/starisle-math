@@ -2262,7 +2262,7 @@ function startPage(){
 function header(){
  const area=btn(s.area?'星光學廊 ▾':'晨光森林 ▾','destinations()',s.area?'region academy':'region')
  const controls=btn('圖鑑 '+owned().length+'/'+names.length,'jumpPage('+s.area*10+')')+btn('設定','settings()')
- return '<header class="trailNav">'+controls+area+'</header>'
+ return '<header class="trailNav">'+controls+area+screenButton()+'</header>'
 }
 function award(e){
  const p=profile(e.ally),pct=Math.min(100,p.xp/need(p)*100)
@@ -2338,23 +2338,6 @@ function throwOrb(){if(!s.e||isGiant(s.e.i))return;if(s.e?.lessonStep===1)return
 function finish(){let e=s.e;if(!e||isGiant(e.i))return;const first=!s.bag[e.i];if(!e.caught){round('捕捉失敗，血量保留！');return}delete e.caught;e.win=true;s.bag[e.i]=(s.bag[e.i]||0)+1;profile(e.i);phase='result';save();render();if(first){sheet=e.i;ceremony(e,true)}}
 function next(){if(s.match?.done||s.e?.wild&&!s.e.lessonStep)spendGifts();delete s.match;s.e=null;chooseLive();save();play()}
 function closePanel(){modal.innerHTML='';save();render()}
-function fullScreenLabel(){
- return (document.fullscreenElement||document.webkitFullscreenElement)?'離開全螢幕':'全螢幕'
-}
-function screenButton(){
- if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))return ''
- return '<button type="button" class="screenToggle" aria-label="'+fullScreenLabel()+'" onclick="toggleDisplay(this)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/><path d="M4 9h5V4M20 9h-5V4M9 20v-5H4M15 20v-5h5"/></svg></button>'
-}
-async function toggleDisplay(button){
- const root=document.documentElement
- try{
-  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
-  else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
- }catch{button.animate?.([{opacity:.45},{opacity:1}],300)}
-}
-for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,()=>{
- document.querySelectorAll('.screenToggle').forEach(b=>b.setAttribute('aria-label',fullScreenLabel()))
-})
 const heroNames=['森林冒險家','天才學者','烈焰挑戰者','活力探索家','星辰魔法師','自然精靈使']
 const heroArt=heroNames.map((_,i)=>{
  const im=new Image()
