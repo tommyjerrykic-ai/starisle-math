@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>解題精靈使</title>
+<link rel="stylesheet" href="./css/game.css"><link rel="stylesheet" href="./css/access.css"><link rel="stylesheet" href="./css/landscape.css"></head><body>
+<canvas></canvas><dialog id="turnDevice" aria-labelledby="turnTitle">
+<svg viewBox="0 0 120 108" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="43" width="102" height="58" rx="10"/><path d="M99 66v12M28 31V18a9 9 0 0 1 9-9h26M79 7q17 4 21 23l-11-7m11 7 6-12"/><path fill="currentColor" stroke="none" d="M56 51q2 19 20 21-18 2-20 21-2-19-20-21 18-2 20-21"/></svg>
+<strong id="turnTitle">請將裝置橫放</strong><span>解題精靈使只支援橫屏遊玩</span>
+</dialog>
+<script>
+(()=>{
+ const panel=document.getElementById('turnDevice'), portrait=matchMedia('(orientation: portrait)')
+ function syncOrientation(){
+  const mobile=navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  const vertical=portrait.matches||(typeof window.orientation==='number'&&window.orientation%180===0&&screen.width<screen.height&&innerWidth<=screen.width)
+  if(mobile&&vertical){
+   if(!panel.open){document.activeElement?.blur();panel.showModal()}
+  }else if(panel.open)panel.close()
+ }
+ panel.oncancel=e=>e.preventDefault()
+ for(const name of ['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','click','wheel','submit'])window.addEventListener(name,e=>{
+  if(panel.open){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}
+ },{capture:true,passive:false})
+ for(const name of ['resize','orientationchange','pageshow','focus'])window.addEventListener(name,syncOrientation)
+ portrait.addEventListener('change',syncOrientation)
+ syncOrientation()
+})()
+</script>
+<main></main>
+<div id="veil"></div>
+<div id="warn"></div>
+<div id="loading">
+<img id="wood" alt="" src="assets/maps/forest/home.webp">
+<div class="boot">
+<img id="brand" alt="解題精靈使" src="assets/ui/logo.webp">
+<div id="guest"></div>
+<div class="loadingNote">
+<div id="story"></div>
+<div class="meter">
+<div id="filled"></div></div>
+<small id="loadStatus">準備遊戲素材…</small></div></div></div>
+<script src="./questions/bank.js"></script>
+<script src="./js/effects.js"></script>
+<script src="./js/audio.js"></script>
+
+<div id="gate"><form id="signin" autocomplete="off"><h1>解題精靈使</h1><small>✦　學生登入　✦</small><div id="quick" hidden><button type="button" class="sun" id="resume">繼續遊戲</button><button type="button" id="forget">切換帳號</button></div><label>身份碼<input name="code" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="輸入老師派發的身份碼" required maxlength="48"></label><label>考號<input name="exam" autocapitalize="off" spellcheck="false" placeholder="保留開頭的 0" required maxlength="30"></label><label class="personal"><input type="checkbox" name="remember">記住登入 8 小時（限個人裝置）</label><button type="submit" class="sun">進入遊戲　›</button><div role="status" id="loginMessage">共用裝置請在離開前登出</div><button type="button" id="offline">離線遊玩　·　訪客</button><span id="ready" role="status">正在準備離線素材…</span></form></div>
+<script src="./js/portal.js"></script><script src="./js/student.js"></script></body></html>
