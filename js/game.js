@@ -273,6 +273,7 @@ function academyCut(p){
   shimmer(W*.5,H*.52,U*.14,'#fff9c9');c.restore()
  }
 }
+const touchHall=matchMedia('(any-pointer: coarse)')
 let stillHall,stillKey
 function schoolWalk(){
  if(phase==='walk'){stillHall=null;return paintHall()}
@@ -292,7 +293,9 @@ function paintHall(){
  c.drawImage(schoolHall,0,0,W,H)
  // Both the baseboards and the floor mask follow the same perspective line.
  const seam=a=>H*(.502+1.115*a),far=.085
- const pixel=W/cv.width,stride=pixel*Math.max(1,Math.round(cv.width/1280))
+ // Keep wider touch-screen strips aligned to canvas pixels.
+ const stripPixels=touchHall.matches?Math.max(2,Math.ceil(cv.width/600)):Math.max(1,Math.round(cv.width/1280))
+ const pixel=W/cv.width,stride=pixel*stripPixels
  const start=Math.floor(cv.width*far)*pixel
  for(const side of [-1,1]){
   c.save();c.translate(mid,0);c.scale(side,1)
