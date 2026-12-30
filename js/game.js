@@ -287,12 +287,108 @@ function schoolWalk(){
  }
  c.drawImage(stillHall,0,0,W,H)
 }
+// Render both perspective walls and the distant hall in one GPU pass.
+// Keep a separate context so battle sprites and transitions can use the same 2D canvas.
+let hallGPU
+function createHallGPU(){
+ const surface=document.createElement('canvas')
+ const gl=surface.getContext('webgl',{alpha:false,depth:false,stencil:false,antialias:false})
+ if(!gl)return null
+ surface.addEventListener('webglcontextlost',e=>{e.preventDefault();hallGPU=null;stillHall=null})
+ surface.addEventListener('webglcontextrestored',()=>{hallGPU=undefined;stillHall=null})
+ const program=gl.createProgram()
+ function attach(type,source){
+  const shader=gl.createShader(type)
+  gl.shaderSource(shader,source);gl.compileShader(shader)
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+  gl.attachShader(program,shader);gl.deleteShader(shader)
+ }
+ attach(gl.VERTEX_SHADER,`
+ attribute vec2 pos;
+ varying highp vec2 uv;
+ void main(){
+  gl_Position=vec4(pos,0.,1.);
+  uv=vec2(.5+.5*pos.x,.5-.5*pos.y);
+ }`)
+ attach(gl.FRAGMENT_SHADER,`
+ precision highp float;
+ varying vec2 uv;
+ uniform sampler2D hall,wall;
+ uniform float travel,edge;
+ void main(){
+  float a=abs(uv.x-.5);
+  float top=.475-1.22*a;
+  float base=.502+1.115*a;
+  float y=(uv.y-top)/(base-top);
+  float u=travel+.12685/max(a,.085)+(uv.x>.5?.71:.98);
+  vec3 bg=texture2D(hall,uv).rgb;
+  vec3 side=texture2D(wall,vec2(fract(u),y)).rgb;
+  float visible=smoothstep(.085,.108,a)*smoothstep(top-edge,top,uv.y)*(1.-smoothstep(base,base+edge,uv.y));
+  vec3 color=mix(bg,side,visible);
+  float t=clamp((a-.085)/.415,0.,1.);
+  float shade=mix(0.,.22,min(t*5.,1.))+.247*max(0.,(t-.2)/.8);
+  float foot=smoothstep(base-edge,base,uv.y)*(1.-smoothstep(base+.022*t,base+.022*t+edge,uv.y));
+  gl_FragColor=vec4(mix(color,vec3(.188,.075,.024),shade*foot),1.);
+ }`)
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ gl.useProgram(program)
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+ const pos=gl.getAttribLocation(program,'pos')
+ gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
+ for(const [i,img,name] of [[0,schoolHall,'hall'],[1,schoolWall,'wall']]){
+  gl.activeTexture(gl.TEXTURE0+i)
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+  for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
+  gl.uniform1i(gl.getUniformLocation(program,name),i)
+ }
+ if(gl.getError()!==gl.NO_ERROR)return null
+ const travel=gl.getUniformLocation(program,'travel'),edge=gl.getUniformLocation(program,'edge')
+ return d=>{
+  if(gl.isContextLost())return false
+  if(surface.width!==cv.width||surface.height!==cv.height){
+   surface.width=cv.width;surface.height=cv.height
+   gl.viewport(0,0,surface.width,surface.height)
+   gl.uniform1f(edge,1/surface.height)
+  }
+  gl.uniform1f(travel,(d*.43)%1)
+  gl.drawArrays(gl.TRIANGLES,0,3)
+  c.drawImage(surface,0,0,W,H)
+  return true
+ }
+}
+function gpuHall(d){
+ if(!schoolHall.naturalWidth||!schoolWall.naturalWidth)return false
+ try{
+  if(hallGPU===undefined)hallGPU=createHallGPU()
+  return hallGPU&&hallGPU(d)
+ }catch(err){hallGPU=null;console.warn('Using Canvas hall',err);return false}
+}
 function paintHall(){
  if(sight===-1)return schoolCare(unit((trail-2)/4))
  const h=H*.475,mid=W*.5,d=steps*.29
- c.drawImage(schoolHall,0,0,W,H)
- // Both the baseboards and the floor mask follow the same perspective line.
  const seam=a=>H*(.502+1.115*a),far=.085
+ if(!gpuHall(d))canvasHall(h,mid,d,seam,far)
+ c.save()
+ c.beginPath();c.moveTo(mid-W*far,seam(far));c.lineTo(mid+W*far,seam(far));c.lineTo(W,seam(.5));c.lineTo(W,H);c.lineTo(0,H);c.lineTo(0,seam(.5));c.closePath();c.clip()
+ for(let j=Math.floor(d*4)+1;j<=Math.floor(d*4)+12;j++){
+  const z=j/4-d,dy=H*.242/z,y=h+dy
+  if(y>H||y<H*.57)continue
+  c.globalAlpha=unit((y/H-.57)*8)
+  c.fillStyle='#722f172f';c.fillRect(0,y,W,Math.max(1,dy*.006))
+  c.fillStyle='#fff1b16b';c.fillRect(0,y+dy*.006,W,dy*.005)
+  if(j%3===1){
+   c.fillStyle='#fff6b835';c.beginPath();c.moveTo(0,y);c.lineTo(mid+dy*.48,y);c.lineTo(mid+dy*.42,y+dy*.112);c.lineTo(0,y+dy*.112);c.fill()
+  }
+ }
+ c.restore()
+
+}
+function canvasHall(h,mid,d,seam,far){
+ c.drawImage(schoolHall,0,0,W,H)
  // Keep wider touch-screen strips aligned to canvas pixels.
  const stripPixels=touchHall.matches?Math.max(2,Math.ceil(cv.width/600)):Math.max(1,Math.round(cv.width/1280))
  const pixel=W/cv.width,stride=pixel*stripPixels
@@ -314,20 +410,6 @@ function paintHall(){
   c.fillStyle=fade;c.beginPath();c.moveTo(W*far,seam(far));c.lineTo(mid,seam(.5));c.lineTo(mid,seam(.5)+H*.022);c.closePath();c.fill()
   c.restore()
  }
- c.save()
- c.beginPath();c.moveTo(mid-W*far,seam(far));c.lineTo(mid+W*far,seam(far));c.lineTo(W,seam(.5));c.lineTo(W,H);c.lineTo(0,H);c.lineTo(0,seam(.5));c.closePath();c.clip()
- for(let j=Math.floor(d*4)+1;j<=Math.floor(d*4)+12;j++){
-  const z=j/4-d,dy=H*.242/z,y=h+dy
-  if(y>H||y<H*.57)continue
-  c.globalAlpha=unit((y/H-.57)*8)
-  c.fillStyle='#722f172f';c.fillRect(0,y,W,Math.max(1,dy*.006))
-  c.fillStyle='#fff1b16b';c.fillRect(0,y+dy*.006,W,dy*.005)
-  if(j%3===1){
-   c.fillStyle='#fff6b835';c.beginPath();c.moveTo(0,y);c.lineTo(mid+dy*.48,y);c.lineTo(mid+dy*.42,y+dy*.112);c.lineTo(0,y+dy*.112);c.fill()
-  }
- }
- c.restore()
-
 }
 const careWalls=new Map()
 function markedWall(side){
